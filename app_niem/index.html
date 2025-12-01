@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語ベトナム語 イラスト単語帳</title>
+    <style>
+        /* --- デザイン設定 (CSS) --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+            user-select: none;
+            padding: 20px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        #app-container:active {
+            transform: scale(0.98);
+        }
+
+        #display-area {
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        #illustration {
+            width: 90%;
+            height: auto;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        /* --- 単語と意味の表示 --- */
+        #word-text {
+            font-size: 3.5em; /* 日本語（漢字） */
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        #hiragana-text {
+            font-size: 1.5em; /* ひらがな */
+            color: #ff5722;
+            margin-bottom: 15px;
+        }
+        
+        #vietnamese-text {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: 500;
+            padding: 15px 10px; 
+            border-top: 2px solid #ddd;
+            width: 90%; 
+            margin-top: 10px;
+            background-color: #f9f9f9; 
+            border-radius: 8px;
+        }
+        
+        #navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap; 
+        }
+
+        /* シャッフルボタン用のスタイル */
+        #shuffle-button {
+            background-color: #ffc107;
+            color: #333;
+            order: 3;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .nav-button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        #prev-button {
+            background-color: #6c757d;
+            color: white;
+            order: 1;
+        }
+
+        #next-button {
+            background-color: #28a745;
+            color: white;
+            order: 2;
+        }
+
+        .nav-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div id="display-area">
+            </div>
+
+        <div id="navigation">
+            <button id="prev-button" class="nav-button">← 前のカード</button>
+            <button id="next-button" class="nav-button">次のカード →</button>
+            <button id="shuffle-button" class="nav-button">🔀 カードをシャッフル</button>
+        </div>
+        </div>
+
+    <script>
+        // --- データとロジック (JavaScript) ---
+
+        // 1. データリスト
+        const vocabularyData = [
+            { word: "ベトナム人", hiragana: "べとなむじん", meaning: "Người Việt Nam.", 
+              image: "./images/vietnamese.png" },
+            { word: "日本人", hiragana: "にほんじん", meaning: "Người Nhật Bản.", 
+              image: "./images/japanese.png" },
+            { word: "わたし", hiragana: "わたし", meaning: "Từ dùng để chỉ bản thân tôi/mình.", 
+              image: "./images/i.png" },
+            { word: "あなた", hiragana: "あなた", meaning: "Từ dùng để chỉ đối phương (người đang nói chuyện).", 
+              image: "./images/you.png" },
+            { word: "これ", hiragana: "これ", meaning: "Dùng để chỉ vật ở gần người nói.", 
+              image: "./images/this.png" },
+            { word: "先生", hiragana: "せんせい", meaning: "Giáo viên, người dạy học.", 
+              image: "./images/teacher.png" },
+            { word: "ごはん", hiragana: "ごはん", meaning: "Cơm trắng (thức ăn ăn hàng ngày).", 
+              image: "./images/rice.png" },
+            { word: "水", hiragana: "みず", meaning: "Nước uống.", 
+              image: "./images/water.png" },
+            { word: "本", hiragana: "ほん", meaning: "Sách, dùng để đọc.", 
+              image: "./images/book.png" },
+            { word: "鉛筆", hiragana: "えんぴつ", meaning: "Bút chì (dụng cụ để viết).", 
+              image: "./images/pencil.png" },
+            { word: "ペン", hiragana: "ペン", meaning: "Bút ( dụng具 để viết).", 
+              image: "./images/pen.png" },
+            { word: "トイレ", hiragana: "トイレ", meaning: "Nhà vệ sinh.", 
+              image: "./images/toilet.png" },
+            { word: "電話", hiragana: "でんわ", meaning: "Điện thoại (dụng cụ dùng để nói chuyện với người khác).", 
+              image: "./images/phone.png" },
+            { word: "時計", hiragana: "とけい", meaning: "Đồng hồ ( dụng具 dùng để xem giờ).", 
+              image: "./images/clock.png" },
+        ];
+        
+        // 2. 状態管理のための変数
+        let currentIndex = 0;
+        let isFace = true; 
+
+        // 3. HTML要素の取得
+        const displayArea = document.getElementById('display-area');
+        const appContainer = document.getElementById('app-container');
+        const prevButton = document.getElementById('prev-button');
+        const nextButton = document.getElementById('next-button');
+        const shuffleButton = document.getElementById('shuffle-button');
+
+        // 4. 配列をシャッフルする関数
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 5. 表示を更新する関数
+        function updateDisplay() {
+            const currentItem = vocabularyData[currentIndex];
+            
+            if (isFace) {
+                // 表面: イラストのみを表示（修正済み）
+                // onerrorは、画像が表示されない場合に文字が表示されないようにdisplay:noneを追加
+                displayArea.innerHTML = `<img id="illustration" src="${currentItem.image}" alt="${currentItem.word}" onerror="this.onerror=null; this.style.display='none';">`;
+            } else {
+                // 裏面: 単語と意味を表示
+                displayArea.innerHTML = `
+                    <div id="word-text">${currentItem.word}</div>
+                    <div id="hiragana-text">(${currentItem.hiragana})</div>
+                    <div id="vietnamese-text">${currentItem.meaning}</div>
+                `;
+            }
+        }
+        
+        // カードをめくる関数
+        function flipCard() {
+            isFace = !isFace;
+            updateDisplay();
+        }
+
+        // 次のカードへ進む関数
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % vocabularyData.length;
+            isFace = true; 
+            updateDisplay();
+        }
+
+        // 6. イベントリスナー（画面操作の処理）
+
+        // カードのクリックで表面/裏面を切り替える
+        appContainer.addEventListener('click', flipCard);
+
+        // 「次のカード」ボタン
+        nextButton.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            nextCard();
+        });
+
+        // 「前のカード」ボタン
+        prevButton.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            currentIndex = (currentIndex - 1 + vocabularyData.length) % vocabularyData.length;
+            isFace = true; 
+            updateDisplay();
+        });
+        
+        // 「シャッフル」ボタン
+        shuffleButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            shuffleArray(vocabularyData);
+            currentIndex = 0;
+            isFace = true;
+            updateDisplay();
+            alert('カードの順番をシャッフルしました！');
+        });
+
+        // キーボード操作のリスナー
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault(); 
+                flipCard();
+            } else if (e.code === 'Enter') {
+                e.preventDefault(); 
+                nextCard();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                currentIndex = (currentIndex - 1 + vocabularyData.length) % vocabularyData.length;
+                isFace = true; 
+                updateDisplay();
+            }
+        });
+
+
+        // 7. アプリの初期化
+        shuffleArray(vocabularyData);
+        updateDisplay();
+    </script>
+
+</body>
+</html>
